@@ -1,5 +1,17 @@
 # Regional S3 Bucket for Amazon Bedrock
 
+> ## ⚠️ DEPRECATED
+> This module is **deprecated** as of `terraform-aws-stdapi-ai` v0.4.0.
+>
+> The functionality is now built into the main `terraform-aws-stdapi-ai` module
+> via `aws_s3_regional_buckets_create = true` (default), which uses the
+> per-resource `region` argument introduced in AWS provider **6.0.0**.
+>
+> **Use this module only if you are pinned to AWS provider < 6.0.0.**
+> Otherwise, remove your `module "bedrock_bucket_..."` blocks and the
+> per-region `provider "aws" { alias = ... }` declarations from your
+> root configuration. See the [Migration](#migration) section below.
+
 Companion Terraform module for creating regional S3 buckets required by Amazon Bedrock multimodal operations with stdapi.ai.
 
 ## Purpose
@@ -49,6 +61,66 @@ module "regional_bucket_us_west_2" {
 ## Parent Module
 
 Part of **[stdapi-ai/stdapi-ai](https://github.com/stdapi-ai/terraform-aws-stdapi-ai)** - stdapi.ai AWS Marketplace Terraform Module
+
+---
+
+## Migration
+
+Migrate to the built-in `aws_s3_regional_buckets_create` feature (AWS provider >= 6.0) without data loss.
+
+> **Important**: Do **not** run `terraform apply` before completing the state migration — Terraform
+> would try to create duplicate buckets and fail with a `BucketAlreadyOwnedByYou` error.
+
+1. **Update the AWS provider** to `>= 6.0.0` in your root `versions.tf`.
+
+2. **Remove** from your root configuration:
+   - All `module "bedrock_bucket_<region>"` blocks
+   - The corresponding `provider "aws" { alias = "<region>"; region = "<region>" }` declarations
+   - The `aws_s3_regional_buckets = merge(...)` and `aws_s3_buckets_kms_keys_arns = [...]`
+     arguments from `module "stdapi_ai"`
+
+3. **Keep** `aws_bedrock_regions = [...]` — the built-in feature reads it directly.
+
+4. **Run `terraform state mv`** for each region (example for `us-west-2`; adapt module name and
+   region identifier as needed):
+
+   ```bash
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket.main' \
+     'module.stdapi_ai.aws_s3_bucket.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket_public_access_block.main' \
+     'module.stdapi_ai.aws_s3_bucket_public_access_block.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket_versioning.main' \
+     'module.stdapi_ai.aws_s3_bucket_versioning.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket_lifecycle_configuration.main' \
+     'module.stdapi_ai.aws_s3_bucket_lifecycle_configuration.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket_server_side_encryption_configuration.main' \
+     'module.stdapi_ai.aws_s3_bucket_server_side_encryption_configuration.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.aws_s3_bucket_policy.main' \
+     'module.stdapi_ai.aws_s3_bucket_policy.regional["us-west-2"]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.module.kms_key.aws_kms_key.main[0]' \
+     'module.stdapi_ai.module.regional_kms["us-west-2"].aws_kms_key.main[0]'
+
+   terraform state mv \
+     'module.bedrock_bucket_us_west_2.module.kms_key.aws_kms_alias.main[0]' \
+     'module.stdapi_ai.module.regional_kms["us-west-2"].aws_kms_alias.main[0]'
+   ```
+
+   Repeat for each additional region.
+
+5. **`terraform plan`** — should show no changes once all state is migrated.
 
 ---
 
