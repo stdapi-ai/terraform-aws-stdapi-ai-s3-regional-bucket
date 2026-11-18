@@ -1,5 +1,7 @@
 # Regional S3 Bucket for Amazon Bedrock
 
+> **stdapi.ai is discontinued.** This module receives no further development or support. The source code stays available under the AGPL-3.0-or-later. See the [release notes](https://stdapi.jgoutin.dev/roadmap/).
+
 > ## ⚠️ DEPRECATED
 > This module is **deprecated** as of `terraform-aws-stdapi-ai` v0.4.0.
 >
@@ -33,7 +35,7 @@ This module creates individual S3 buckets with security settings that match the 
 
 ## Getting Started
 
-📖 **For complete deployment examples with regional buckets**, see the [Getting Started Guide](https://stdapi.ai/operations_getting_started#example-2-production-deployment-fully-featured).
+📖 **For complete deployment examples with regional buckets**, see the [Getting Started Guide](https://stdapi.jgoutin.dev/operations_getting_started/).
 
 The guide includes:
 - **Regional Bucket Setup**: Step-by-step configuration for multiple regions
@@ -60,7 +62,7 @@ module "regional_bucket_us_west_2" {
 
 ## Parent Module
 
-Part of **[stdapi-ai/stdapi-ai](https://github.com/stdapi-ai/terraform-aws-stdapi-ai)** - stdapi.ai AWS Marketplace Terraform Module
+Part of **[stdapi-ai/stdapi-ai](https://github.com/stdapi-ai/terraform-aws-stdapi-ai)** - stdapi.ai Terraform module
 
 ---
 
